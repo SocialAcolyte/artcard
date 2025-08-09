@@ -52,7 +52,7 @@ export function CustomizationPanel({ isOpen, onToggle }: CustomizationPanelProps
         data-testid="customization-panel"
       >
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-semibold" data-testid="text-panel-title">Customize Your Aura</h3>
+          <h3 className="text-lg font-semibold" data-testid="text-panel-title">Customize Your Atelier</h3>
           <Button 
             variant="ghost" 
             size="icon"

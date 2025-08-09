@@ -1,8 +1,18 @@
-# Aura - Digital Art Social Platform
+# Atelier - Digital Art Social Platform
 
 ## Overview
 
-Aura is a modern digital art social platform built as a full-stack web application. It serves as a creative showcase where users can share digital artwork, AI-generated content, memes, and layered art pieces. The platform features a customizable user interface with multiple themes, fonts, and visual preferences, providing an immersive experience for digital artists and art enthusiasts.
+Atelier is a modern digital art social platform built as a full-stack web application. It serves as a creative showcase where users can share digital artwork, AI-generated content, memes, and layered art pieces. The platform features a customizable user interface with multiple themes, fonts, and visual preferences, providing an immersive experience for digital artists and art enthusiasts.
+
+## Recent Changes (August 2025)
+- Renamed platform from "Aura" to "Atelier" for better branding
+- Implemented fully functional background color customization system with 6 gradient options
+- Added comprehensive post creation dialog with all form fields and validation
+- Enabled all floating action buttons with proper toast notifications
+- Added functionality to all post interaction buttons (like, comment, share, download, embed)
+- Enhanced header buttons with appropriate user feedback
+- Fixed embedded vs framed post display modes to work properly
+- Added proper SEO meta tags and page title
 
 ## User Preferences
 

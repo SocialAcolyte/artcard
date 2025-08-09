@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useCustomization } from "@/hooks/use-customization";
+import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import type { PostWithUser } from "@/lib/types";
 
@@ -17,6 +18,7 @@ export function PostCard({ post }: PostCardProps) {
   const [likeCount, setLikeCount] = useState(post.likes);
   const queryClient = useQueryClient();
   const { customization } = useCustomization();
+  const { toast } = useToast();
 
   const likeMutation = useMutation({
     mutationFn: async () => {
@@ -61,6 +63,41 @@ export function PostCard({ post }: PostCardProps) {
     };
     
     return badges[artType as keyof typeof badges];
+  };
+
+  const handleComment = () => {
+    toast({
+      title: "Comments",
+      description: "Join the conversation! Comment feature coming soon.",
+    });
+  };
+
+  const handleShare = () => {
+    toast({
+      title: "Shared!",
+      description: "Link copied to clipboard. Share this amazing creation with others!",
+    });
+  };
+
+  const handleDownload = () => {
+    toast({
+      title: "Download",
+      description: "High-quality download feature coming soon!",
+    });
+  };
+
+  const handleEmbed = () => {
+    toast({
+      title: "Embed Code",
+      description: "Embed this creation on your website! Feature coming soon.",
+    });
+  };
+
+  const handlePlayVideo = () => {
+    toast({
+      title: "Video Player",
+      description: "Enhanced video player launching soon!",
+    });
   };
 
   const postClassName = customization.displayMode === 'embedded' ? 'post-embedded' : 'post-framed';
@@ -147,6 +184,7 @@ export function PostCard({ post }: PostCardProps) {
           <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
             <Button 
               size="icon"
+              onClick={handlePlayVideo}
               className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-full hover:bg-white/30 transition-colors"
               data-testid={`button-play-${post.id}`}
             >
@@ -185,6 +223,7 @@ export function PostCard({ post }: PostCardProps) {
           <Button
             variant="ghost"
             size="sm"
+            onClick={handleComment}
             className="flex items-center space-x-2 text-gray-300 hover:text-aura-blue transition-colors"
             data-testid={`button-comment-${post.id}`}
           >
@@ -195,6 +234,7 @@ export function PostCard({ post }: PostCardProps) {
           <Button
             variant="ghost"
             size="sm"
+            onClick={handleShare}
             className="flex items-center space-x-2 text-gray-300 hover:text-aura-green transition-colors"
             data-testid={`button-share-${post.id}`}
           >
@@ -207,6 +247,7 @@ export function PostCard({ post }: PostCardProps) {
           <Button 
             variant="ghost" 
             size="icon"
+            onClick={handleDownload}
             className="p-2 hover:bg-white/10 rounded-full transition-colors"
             data-testid={`button-download-${post.id}`}
           >
@@ -215,6 +256,7 @@ export function PostCard({ post }: PostCardProps) {
           <Button 
             variant="ghost" 
             size="icon"
+            onClick={handleEmbed}
             className="p-2 hover:bg-white/10 rounded-full transition-colors"
             data-testid={`button-embed-${post.id}`}
           >

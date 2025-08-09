@@ -40,8 +40,23 @@ export function useCustomization() {
         space: 'font-space'
       };
       
-      const bodyClasses = document.body.className.split(' ').filter(c => !c.startsWith('font-'));
-      document.body.className = [...bodyClasses, fontMap[customization.fontFamily as keyof typeof fontMap] || 'font-inter'].join(' ');
+      // Apply background color
+      const backgroundMap = {
+        'gradient-purple-pink': 'bg-gradient-purple-pink',
+        'gradient-blue-teal': 'bg-gradient-blue-teal',
+        'gradient-orange-red': 'bg-gradient-orange-red',
+        'gradient-green-blue': 'bg-gradient-green-blue',
+        'solid-dark': 'bg-solid-dark',
+        'gradient-gray': 'bg-gradient-gray'
+      };
+      
+      const bodyClasses = document.body.className.split(' ')
+        .filter(c => !c.startsWith('font-') && !c.startsWith('bg-gradient-') && c !== 'bg-solid-dark');
+      
+      const fontClass = fontMap[customization.fontFamily as keyof typeof fontMap] || 'font-inter';
+      const backgroundClass = backgroundMap[customization.backgroundColor as keyof typeof backgroundMap] || 'bg-gradient-purple-pink';
+      
+      document.body.className = [...bodyClasses, fontClass, backgroundClass].join(' ');
     }
   }, [customization]);
 

@@ -5,6 +5,7 @@ import { Header } from "@/components/header";
 import { CustomizationPanel } from "@/components/customization-panel";
 import { PostCard } from "@/components/post-card";
 import { FloatingActions } from "@/components/floating-actions";
+import { CreatePostDialog } from "@/components/create-post-dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { PostWithUser } from "@/lib/types";
@@ -19,7 +20,7 @@ export default function Home() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-aura-dark text-white flex items-center justify-center">
+      <div className="min-h-screen text-white flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-bold mb-4">Failed to load posts</h1>
           <p className="text-gray-400">Please try again later</p>
@@ -29,7 +30,7 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-aura-dark text-white">
+    <div className="min-h-screen text-white">
       <Header />
       
       {/* Customization Panel */}
@@ -44,13 +45,15 @@ export default function Home() {
           
           {/* Create Post Button */}
           <div className="sticky top-20 z-20 mb-6">
-            <Button 
-              className="w-full bg-gradient-to-r from-aura-purple to-aura-pink py-4 rounded-xl text-white font-medium hover:shadow-lg hover:shadow-aura-purple/30 transition-all duration-300 animate-slide-up"
-              data-testid="button-create-post"
-            >
-              <Plus className="mr-2 h-5 w-5" />
-              Create Your Digital Art
-            </Button>
+            <CreatePostDialog>
+              <Button 
+                className="w-full bg-gradient-to-r from-aura-purple to-aura-pink py-4 rounded-xl text-white font-medium hover:shadow-lg hover:shadow-aura-purple/30 transition-all duration-300 animate-slide-up"
+                data-testid="button-create-post"
+              >
+                <Plus className="mr-2 h-5 w-5" />
+                Create Your Digital Art
+              </Button>
+            </CreatePostDialog>
           </div>
 
           {/* Posts Feed */}
@@ -88,12 +91,14 @@ export default function Home() {
               <div className="text-center py-12">
                 <h3 className="text-lg font-semibold mb-2">No posts yet</h3>
                 <p className="text-gray-400 mb-4">Be the first to share your digital creation!</p>
-                <Button 
-                  className="bg-aura-purple hover:bg-aura-purple/80"
-                  data-testid="button-create-first-post"
-                >
-                  Create Your First Post
-                </Button>
+                <CreatePostDialog>
+                  <Button 
+                    className="bg-aura-purple hover:bg-aura-purple/80"
+                    data-testid="button-create-first-post"
+                  >
+                    Create Your First Post
+                  </Button>
+                </CreatePostDialog>
               </div>
             )}
           </div>

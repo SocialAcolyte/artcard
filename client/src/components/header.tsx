@@ -1,8 +1,24 @@
 import { Search, Bell, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
 
 export function Header() {
+  const { toast } = useToast();
+
+  const handleNotifications = () => {
+    toast({
+      title: "Notifications",
+      description: "Stay updated with likes, comments, and new followers!",
+    });
+  };
+
+  const handleMessages = () => {
+    toast({
+      title: "Messages",
+      description: "Direct messaging feature coming soon! Connect with fellow artists.",
+    });
+  };
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-aura-dark/80 backdrop-blur-md border-b border-white/10">
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -11,7 +27,7 @@ export function Header() {
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 rounded-full aura-gradient animate-glow" data-testid="logo-icon"></div>
             <span className="text-2xl font-bold bg-gradient-to-r from-aura-purple to-aura-pink bg-clip-text text-transparent" data-testid="logo-text">
-              Aura
+              Atelier
             </span>
           </div>
           
@@ -33,6 +49,7 @@ export function Header() {
             <Button 
               variant="ghost" 
               size="icon" 
+              onClick={handleNotifications}
               className="p-2 hover:bg-aura-gray rounded-full transition-colors"
               data-testid="button-notifications"
             >
@@ -41,6 +58,7 @@ export function Header() {
             <Button 
               variant="ghost" 
               size="icon" 
+              onClick={handleMessages}
               className="p-2 hover:bg-aura-gray rounded-full transition-colors"
               data-testid="button-messages"
             >
