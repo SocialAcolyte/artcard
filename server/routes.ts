@@ -1,9 +1,24 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertPostSchema, insertCustomizationSchema, insertLikeSchema } from "@shared/schema";
+import { insertPostSchema, insertCustomizationSchema, insertLikeSchema, insertFollowSchema } from "@shared/schema";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
   
   // Get posts feed
   app.get("/api/posts", async (req, res) => {
@@ -158,6 +173,111 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(customization);
     } catch (error) {
       res.status(400).json({ message: "Failed to update customization" });
+    }
+  });
+
+  // Portfolio endpoints
+  app.get("/api/users/:username/portfolio", async (req, res) => {
+    try {
+      const user = await storage.getUserByUsername(req.params.username);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const portfolioPosts = await storage.getPortfolioPosts(user.id);
+      
+      res.json({
+        user: {
+          id: user.id,
+          username: user.username,
+          displayName: user.displayName,
+          avatar: user.avatar,
+          bio: user.bio
+        },
+        posts: portfolioPosts
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch portfolio" });
+    }
+  });
+
+  // Update post portfolio status (protected)
+  app.put("/api/posts/:id/portfolio", isAuthenticated, async (req: any, res) => {
+    try {
+      const postId = req.params.id;
+      const userId = req.user.claims.sub;
+      const { isPortfolio, portfolioOrder } = req.body;
+
+      const post = await storage.getPost(postId);
+      if (!post || post.userId !== userId) {
+        return res.status(404).json({ message: "Post not found or unauthorized" });
+      }
+
+      const updatedPost = await storage.updatePost(postId, { 
+        isPortfolio, 
+        portfolioOrder: isPortfolio ? portfolioOrder : null 
+      });
+      
+      res.json(updatedPost);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update portfolio status" });
+    }
+  });
+
+  // Follow/unfollow user (protected)
+  app.post("/api/users/:id/follow", isAuthenticated, async (req: any, res) => {
+    try {
+      const followingId = req.params.id;
+      const followerId = req.user.claims.sub;
+
+      if (followerId === followingId) {
+        return res.status(400).json({ message: "Cannot follow yourself" });
+      }
+
+      const existingFollow = await storage.getFollow(followerId, followingId);
+      
+      if (existingFollow) {
+        // Unfollow
+        await storage.deleteFollow(followerId, followingId);
+        res.json({ following: false });
+      } else {
+        // Follow
+        await storage.createFollow({ followerId, followingId });
+        res.json({ following: true });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Failed to toggle follow" });
+    }
+  });
+
+  // Get user profile by username
+  app.get("/api/users/:username", async (req, res) => {
+    try {
+      const user = await storage.getUserByUsername(req.params.username);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const posts = await storage.getPostsByUser(user.id);
+      const portfolioPosts = await storage.getPortfolioPosts(user.id);
+      const followers = await storage.getFollowers(user.id);
+      const following = await storage.getFollowing(user.id);
+
+      res.json({
+        user: {
+          id: user.id,
+          username: user.username,
+          displayName: user.displayName,
+          avatar: user.avatar,
+          bio: user.bio
+        },
+        posts,
+        portfolioPosts,
+        followerCount: followers.length,
+        followingCount: following.length
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch user profile" });
     }
   });
 

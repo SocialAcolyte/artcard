@@ -1,10 +1,14 @@
-import { Search, Bell, MessageCircle } from "lucide-react";
+import { Search, Bell, MessageCircle, User, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
+import { Link } from "wouter";
 
 export function Header() {
   const { toast } = useToast();
+  const { user, isAuthenticated } = useAuth();
 
   const handleNotifications = () => {
     toast({
@@ -77,8 +81,40 @@ export function Header() {
             >
               <MessageCircle className="h-4 w-4 sm:h-5 sm:w-5" />
             </Button>
+            
             {/* User Profile */}
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-r from-aura-purple to-aura-pink" data-testid="user-avatar"></div>
+            {isAuthenticated && user ? (
+              <div className="flex items-center space-x-2">
+                <Link href={`/account/${user.username}`}>
+                  <Button variant="ghost" className="p-1 hover:bg-aura-gray rounded-full transition-colors" data-testid="button-profile">
+                    <Avatar className="w-7 h-7 sm:w-8 sm:h-8">
+                      <AvatarImage src={user.avatar} alt={user.displayName} />
+                      <AvatarFallback className="bg-gradient-to-r from-aura-purple to-aura-pink text-white text-sm">
+                        {user.displayName.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </Link>
+                <Button 
+                  variant="ghost" 
+                  size="icon"
+                  onClick={() => window.location.href = '/api/logout'}
+                  className="p-2 hover:bg-aura-gray rounded-full transition-colors"
+                  data-testid="button-logout"
+                >
+                  <LogOut className="h-4 w-4 sm:h-5 sm:w-5" />
+                </Button>
+              </div>
+            ) : (
+              <Button 
+                onClick={() => window.location.href = '/api/login'}
+                className="bg-gradient-to-r from-aura-purple to-aura-pink text-white px-4 py-2 rounded-full text-sm font-medium hover:shadow-lg transition-all"
+                data-testid="button-login-header"
+              >
+                <User className="h-4 w-4 mr-2" />
+                Sign In
+              </Button>
+            )}
           </div>
         </div>
       </div>

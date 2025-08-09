@@ -1,9 +1,29 @@
-import { type User, type InsertUser, type Post, type InsertPost, type UserCustomization, type InsertCustomization, type Like, type InsertLike } from "@shared/schema";
+import { 
+  type User, 
+  type InsertUser,
+  type UpsertUser,
+  type Post, 
+  type InsertPost, 
+  type UserCustomization, 
+  type InsertCustomization, 
+  type Like, 
+  type InsertLike,
+  type Follow,
+  type InsertFollow,
+  users,
+  posts,
+  userCustomization,
+  likes,
+  follows
+} from "@shared/schema";
 import { randomUUID } from "crypto";
+import { db } from "./db";
+import { eq, desc, and } from "drizzle-orm";
 
 export interface IStorage {
-  // Users
+  // Users - required for Replit Auth
   getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   
@@ -11,6 +31,7 @@ export interface IStorage {
   getPost(id: string): Promise<Post | undefined>;
   getPosts(limit?: number, offset?: number): Promise<Post[]>;
   getPostsByUser(userId: string): Promise<Post[]>;
+  getPortfolioPosts(userId: string): Promise<Post[]>;
   createPost(post: InsertPost, userId: string): Promise<Post>;
   updatePost(id: string, updates: Partial<Post>): Promise<Post | undefined>;
   
@@ -24,19 +45,187 @@ export interface IStorage {
   createLike(like: InsertLike): Promise<Like>;
   deleteLike(userId: string, postId: string): Promise<boolean>;
   getPostLikes(postId: string): Promise<Like[]>;
+  
+  // Follows
+  getFollow(followerId: string, followingId: string): Promise<Follow | undefined>;
+  createFollow(follow: InsertFollow): Promise<Follow>;
+  deleteFollow(followerId: string, followingId: string): Promise<boolean>;
+  getFollowers(userId: string): Promise<Follow[]>;
+  getFollowing(userId: string): Promise<Follow[]>;
 }
 
+export class DatabaseStorage implements IStorage {
+  // User operations - required for Replit Auth
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values({
+        ...userData,
+        username: userData.email?.split('@')[0] || `user_${userData.id.slice(-8)}`,
+        displayName: userData.firstName && userData.lastName 
+          ? `${userData.firstName} ${userData.lastName}` 
+          : userData.firstName || `User`,
+        avatar: userData.profileImageUrl || null,
+      })
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
+  }
+
+  async createUser(userData: InsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(userData).returning();
+    return user;
+  }
+
+  // Post operations
+  async getPost(id: string): Promise<Post | undefined> {
+    const [post] = await db.select().from(posts).where(eq(posts.id, id));
+    return post;
+  }
+
+  async getPosts(limit = 20, offset = 0): Promise<Post[]> {
+    return await db.select().from(posts)
+      .orderBy(desc(posts.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  async getPostsByUser(userId: string): Promise<Post[]> {
+    return await db.select().from(posts)
+      .where(eq(posts.userId, userId))
+      .orderBy(desc(posts.createdAt));
+  }
+
+  async getPortfolioPosts(userId: string): Promise<Post[]> {
+    return await db.select().from(posts)
+      .where(and(eq(posts.userId, userId), eq(posts.isPortfolio, true)))
+      .orderBy(posts.portfolioOrder, desc(posts.createdAt));
+  }
+
+  async createPost(postData: InsertPost, userId: string): Promise<Post> {
+    const [post] = await db.insert(posts).values({
+      ...postData,
+      userId,
+    }).returning();
+    return post;
+  }
+
+  async updatePost(id: string, updates: Partial<Post>): Promise<Post | undefined> {
+    const [post] = await db.update(posts)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(posts.id, id))
+      .returning();
+    return post;
+  }
+
+  // Customization operations
+  async getUserCustomization(userId: string): Promise<UserCustomization | undefined> {
+    const [customization] = await db.select().from(userCustomization)
+      .where(eq(userCustomization.userId, userId));
+    return customization;
+  }
+
+  async createCustomization(customizationData: InsertCustomization, userId: string): Promise<UserCustomization> {
+    const [customization] = await db.insert(userCustomization)
+      .values({ ...customizationData, userId })
+      .returning();
+    return customization;
+  }
+
+  async updateCustomization(userId: string, updates: Partial<UserCustomization>): Promise<UserCustomization | undefined> {
+    const [customization] = await db.update(userCustomization)
+      .set(updates)
+      .where(eq(userCustomization.userId, userId))
+      .returning();
+    return customization;
+  }
+
+  // Like operations
+  async getLike(userId: string, postId: string): Promise<Like | undefined> {
+    const [like] = await db.select().from(likes)
+      .where(and(eq(likes.userId, userId), eq(likes.postId, postId)));
+    return like;
+  }
+
+  async createLike(likeData: InsertLike): Promise<Like> {
+    const [like] = await db.insert(likes)
+      .values(likeData)
+      .returning();
+    return like;
+  }
+
+  async deleteLike(userId: string, postId: string): Promise<boolean> {
+    const result = await db.delete(likes)
+      .where(and(eq(likes.userId, userId), eq(likes.postId, postId)));
+    return result.rowCount > 0;
+  }
+
+  async getPostLikes(postId: string): Promise<Like[]> {
+    return await db.select().from(likes)
+      .where(eq(likes.postId, postId));
+  }
+
+  // Follow operations
+  async getFollow(followerId: string, followingId: string): Promise<Follow | undefined> {
+    const [follow] = await db.select().from(follows)
+      .where(and(eq(follows.followerId, followerId), eq(follows.followingId, followingId)));
+    return follow;
+  }
+
+  async createFollow(followData: InsertFollow): Promise<Follow> {
+    const [follow] = await db.insert(follows)
+      .values(followData)
+      .returning();
+    return follow;
+  }
+
+  async deleteFollow(followerId: string, followingId: string): Promise<boolean> {
+    const result = await db.delete(follows)
+      .where(and(eq(follows.followerId, followerId), eq(follows.followingId, followingId)));
+    return result.rowCount > 0;
+  }
+
+  async getFollowers(userId: string): Promise<Follow[]> {
+    return await db.select().from(follows)
+      .where(eq(follows.followingId, userId));
+  }
+
+  async getFollowing(userId: string): Promise<Follow[]> {
+    return await db.select().from(follows)
+      .where(eq(follows.followerId, userId));
+  }
+}
+
+// Memory storage as fallback
 export class MemStorage implements IStorage {
   private users: Map<string, User>;
   private posts: Map<string, Post>;
   private customizations: Map<string, UserCustomization>;
   private likes: Map<string, Like>;
+  private followsList: Map<string, Follow>;
 
   constructor() {
     this.users = new Map();
     this.posts = new Map();
     this.customizations = new Map();
     this.likes = new Map();
+    this.followsList = new Map();
     
     // Initialize with sample data
     this.initializeSampleData();
@@ -235,6 +424,70 @@ export class MemStorage implements IStorage {
   async getPostLikes(postId: string): Promise<Like[]> {
     return Array.from(this.likes.values()).filter(like => like.postId === postId);
   }
+
+  // New methods for auth compatibility  
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const existingUser = await this.getUser(userData.id);
+    if (existingUser) {
+      // Update existing user
+      const updatedUser = { ...existingUser, ...userData, updatedAt: new Date() };
+      this.users.set(userData.id, updatedUser);
+      return updatedUser;
+    } else {
+      // Create new user
+      const newUser: User = {
+        ...userData,
+        username: userData.email?.split('@')[0] || `user_${userData.id.slice(-8)}`,
+        displayName: userData.firstName && userData.lastName 
+          ? `${userData.firstName} ${userData.lastName}` 
+          : userData.firstName || `User`,
+        avatar: userData.profileImageUrl || null,
+        bio: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      this.users.set(userData.id, newUser);
+      return newUser;
+    }
+  }
+
+  async getPortfolioPosts(userId: string): Promise<Post[]> {
+    return Array.from(this.posts.values())
+      .filter(post => post.userId === userId && post.isPortfolio === true)
+      .sort((a, b) => (a.portfolioOrder || 0) - (b.portfolioOrder || 0));
+  }
+
+  // Follow methods (basic implementation)
+  async getFollow(followerId: string, followingId: string): Promise<Follow | undefined> {
+    return Array.from(this.followsList.values()).find(follow => 
+      follow.followerId === followerId && follow.followingId === followingId
+    );
+  }
+
+  async createFollow(followData: InsertFollow): Promise<Follow> {
+    const id = randomUUID();
+    const follow: Follow = {
+      ...followData,
+      id,
+      createdAt: new Date()
+    };
+    this.followsList.set(id, follow);
+    return follow;
+  }
+
+  async deleteFollow(followerId: string, followingId: string): Promise<boolean> {
+    const follow = await this.getFollow(followerId, followingId);
+    if (!follow) return false;
+    return this.followsList.delete(follow.id);
+  }
+
+  async getFollowers(userId: string): Promise<Follow[]> {
+    return Array.from(this.followsList.values()).filter(follow => follow.followingId === userId);
+  }
+
+  async getFollowing(userId: string): Promise<Follow[]> {
+    return Array.from(this.followsList.values()).filter(follow => follow.followerId === userId);
+  }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
