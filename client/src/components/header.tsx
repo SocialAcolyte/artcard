@@ -1,0 +1,56 @@
+import { Search, Bell, MessageCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+export function Header() {
+  return (
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-aura-dark/80 backdrop-blur-md border-b border-white/10">
+      <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+          {/* Logo */}
+          <div className="flex items-center space-x-3">
+            <div className="w-8 h-8 rounded-full aura-gradient animate-glow" data-testid="logo-icon"></div>
+            <span className="text-2xl font-bold bg-gradient-to-r from-aura-purple to-aura-pink bg-clip-text text-transparent" data-testid="logo-text">
+              Aura
+            </span>
+          </div>
+          
+          {/* Search Bar */}
+          <div className="hidden md:flex flex-1 max-w-md mx-8">
+            <div className="relative w-full">
+              <Input 
+                type="search" 
+                placeholder="Discover digital art..." 
+                className="w-full bg-aura-gray border-white/10 rounded-full py-2 px-4 pl-10 focus:border-aura-purple"
+                data-testid="search-input"
+              />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            </div>
+          </div>
+          
+          {/* User Actions */}
+          <div className="flex items-center space-x-4">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="p-2 hover:bg-aura-gray rounded-full transition-colors"
+              data-testid="button-notifications"
+            >
+              <Bell className="h-5 w-5" />
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="p-2 hover:bg-aura-gray rounded-full transition-colors"
+              data-testid="button-messages"
+            >
+              <MessageCircle className="h-5 w-5" />
+            </Button>
+            {/* User Profile */}
+            <div className="w-8 h-8 rounded-full bg-gradient-to-r from-aura-purple to-aura-pink" data-testid="user-avatar"></div>
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+}
