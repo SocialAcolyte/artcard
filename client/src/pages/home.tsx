@@ -11,11 +11,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { PostWithUser } from "@/lib/types";
 
 export default function Home() {
-  const [customizationOpen, setCustomizationOpen] = useState(true);
+  const [customizationOpen, setCustomizationOpen] = useState(false);
 
   const { data: posts, isLoading, error } = useQuery({
     queryKey: ['/api/posts'],
-    select: (data): PostWithUser[] => data,
   });
 
   if (error) {
@@ -40,18 +39,18 @@ export default function Home() {
       />
 
       {/* Main Content */}
-      <div className="pt-16 flex justify-center min-h-screen">
-        <div className="w-full max-w-lg mx-auto px-4 relative">
+      <div className="pt-16 flex justify-center min-h-screen pb-20 md:pb-8">
+        <div className="w-full max-w-lg mx-auto px-3 sm:px-4 relative">
           
           {/* Create Post Button */}
-          <div className="sticky top-20 z-20 mb-6">
+          <div className="sticky top-20 z-20 mb-4 sm:mb-6">
             <CreatePostDialog>
               <Button 
-                className="w-full bg-gradient-to-r from-aura-purple to-aura-pink py-4 rounded-xl text-white font-medium hover:shadow-lg hover:shadow-aura-purple/30 transition-all duration-300 animate-slide-up"
+                className="w-full bg-gradient-to-r from-aura-purple to-aura-pink py-3 sm:py-4 rounded-xl text-white font-medium hover:shadow-lg hover:shadow-aura-purple/30 transition-all duration-300 animate-slide-up"
                 data-testid="button-create-post"
               >
-                <Plus className="mr-2 h-5 w-5" />
-                Create Your Digital Art
+                <Plus className="mr-2 h-4 w-4 sm:h-5 sm:w-5" />
+                <span className="text-sm sm:text-base">Create Your Digital Art</span>
               </Button>
             </CreatePostDialog>
           </div>
@@ -61,18 +60,18 @@ export default function Home() {
             {isLoading ? (
               // Loading skeletons
               Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="p-6 mb-4">
+                <div key={i} className="p-4 sm:p-6 mb-4">
                   <div className="flex items-center space-x-3 mb-4">
-                    <Skeleton className="w-10 h-10 rounded-full" />
+                    <Skeleton className="w-8 h-8 sm:w-10 sm:h-10 rounded-full" />
                     <div className="space-y-2">
-                      <Skeleton className="h-4 w-24" />
-                      <Skeleton className="h-3 w-16" />
+                      <Skeleton className="h-3 sm:h-4 w-20 sm:w-24" />
+                      <Skeleton className="h-2 sm:h-3 w-12 sm:w-16" />
                     </div>
                   </div>
-                  <Skeleton className="w-full h-80 rounded-2xl mb-4" />
+                  <Skeleton className="w-full h-64 sm:h-80 rounded-2xl mb-4" />
                   <div className="flex items-center justify-between">
-                    <div className="flex space-x-6">
-                      <Skeleton className="h-8 w-16" />
+                    <div className="flex space-x-4 sm:space-x-6">
+                      <Skeleton className="h-6 sm:h-8 w-12 sm:w-16" />
                       <Skeleton className="h-8 w-16" />
                       <Skeleton className="h-8 w-16" />
                     </div>

@@ -186,3 +186,46 @@
 .animate-slide-up {
   animation: slideUp 0.5s ease-out;
 }
+
+/* Mobile optimizations and utilities */
+@media (max-width: 480px) {
+  /* Reduce font sizes on very small screens */
+  .text-xs { font-size: 0.65rem !important; }
+  .text-sm { font-size: 0.8rem !important; }
+  .text-base { font-size: 0.9rem !important; }
+  
+  /* Touch-friendly button sizes */
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* Tighter post spacing on mobile */
+  .post-framed {
+    margin: 0.5rem 0;
+    border-radius: 0.75rem;
+  }
+}
+
+/* Additional responsive utilities */
+@screen xs {
+  .xs\:inline-flex { display: inline-flex !important; }
+  .xs\:flex { display: flex !important; }
+  .xs\:inline { display: inline !important; }
+  .xs\:hidden { display: none !important; }
+}
+
+/* Line clamp utility for text truncation */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Improved mobile backdrop blur */
+@supports (backdrop-filter: blur(12px)) {
+  .backdrop-blur-sm {
+    backdrop-filter: blur(12px);
+  }
+}

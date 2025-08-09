@@ -106,14 +106,14 @@ export function PostCard({ post }: PostCardProps) {
     <article 
       className={cn(
         postClassName,
-        "p-6 transition-all duration-500 animate-slide-up"
+        "p-4 sm:p-6 transition-all duration-500 animate-slide-up"
       )}
       data-testid={`post-card-${post.id}`}
     >
       {/* Header */}
       <div className="flex items-center space-x-3 mb-4">
         <div 
-          className="w-10 h-10 rounded-full bg-gradient-to-r from-purple-500 to-pink-500"
+          className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-r from-purple-500 to-pink-500"
           style={{
             backgroundImage: post.user?.avatar ? `url(${post.user.avatar})` : undefined,
             backgroundSize: 'cover',
@@ -122,7 +122,7 @@ export function PostCard({ post }: PostCardProps) {
           data-testid={`avatar-${post.user?.username}`}
         />
         <div>
-          <h3 className="font-medium" data-testid={`username-${post.user?.username}`}>
+          <h3 className="font-medium text-sm sm:text-base" data-testid={`username-${post.user?.username}`}>
             {post.user?.displayName || 'Unknown User'}
           </h3>
           <p className="text-xs text-gray-400" data-testid={`timestamp-${post.id}`}>
@@ -132,7 +132,7 @@ export function PostCard({ post }: PostCardProps) {
         <div className="ml-auto flex items-center space-x-2">
           {getArtTypeBadge(post.artType) && (
             <Badge 
-              className={getArtTypeBadge(post.artType)!.className}
+              className={cn("text-xs hidden xs:inline-flex", getArtTypeBadge(post.artType)!.className)}
               data-testid={`badge-${post.artType}`}
             >
               {getArtTypeBadge(post.artType)!.text}
@@ -144,17 +144,17 @@ export function PostCard({ post }: PostCardProps) {
             className="p-2 hover:bg-white/10 rounded-full transition-colors"
             data-testid={`button-menu-${post.id}`}
           >
-            <MoreHorizontal className="h-4 w-4 text-gray-400" />
+            <MoreHorizontal className="h-3 w-3 sm:h-4 sm:w-4 text-gray-400" />
           </Button>
         </div>
       </div>
       
       {/* Content */}
-      <div className="relative mb-4 rounded-2xl overflow-hidden">
+      <div className="relative mb-4 rounded-xl sm:rounded-2xl overflow-hidden">
         <img 
           src={post.imageUrl} 
           alt={post.title}
-          className="w-full h-80 object-cover"
+          className="w-full h-64 sm:h-80 object-cover"
           data-testid={`image-${post.id}`}
         />
         
@@ -162,12 +162,12 @@ export function PostCard({ post }: PostCardProps) {
         <div className="absolute inset-0 bg-gradient-to-t from-purple-900/30 via-transparent to-pink-900/20" />
         
         {/* Content overlay */}
-        <div className="absolute bottom-4 left-4 right-4">
-          <h4 className="text-lg font-semibold mb-2" data-testid={`title-${post.id}`}>
+        <div className="absolute bottom-3 sm:bottom-4 left-3 sm:left-4 right-3 sm:right-4">
+          <h4 className="text-base sm:text-lg font-semibold mb-1 sm:mb-2" data-testid={`title-${post.id}`}>
             {post.title}
           </h4>
           {post.description && (
-            <p className="text-sm text-gray-200" data-testid={`description-${post.id}`}>
+            <p className="text-sm text-gray-200 line-clamp-2" data-testid={`description-${post.id}`}>
               {post.description}
             </p>
           )}
@@ -185,10 +185,10 @@ export function PostCard({ post }: PostCardProps) {
             <Button 
               size="icon"
               onClick={handlePlayVideo}
-              className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-full hover:bg-white/30 transition-colors"
+              className="w-12 h-12 sm:w-16 sm:h-16 bg-white/20 backdrop-blur-sm rounded-full hover:bg-white/30 transition-colors"
               data-testid={`button-play-${post.id}`}
             >
-              <Play className="h-6 w-6 text-white ml-1" />
+              <Play className="h-5 w-5 sm:h-6 sm:w-6 text-white ml-1" />
             </Button>
           </div>
         )}
@@ -205,62 +205,62 @@ export function PostCard({ post }: PostCardProps) {
       
       {/* Actions */}
       <div className="flex items-center justify-between">
-        <div className="flex space-x-6">
+        <div className="flex space-x-3 sm:space-x-6">
           <Button
             variant="ghost"
             size="sm"
             onClick={handleLike}
             className={cn(
-              "flex items-center space-x-2 transition-colors",
+              "flex items-center space-x-1 sm:space-x-2 transition-colors p-1 sm:p-2",
               isLiked ? "text-aura-pink" : "text-gray-300 hover:text-aura-pink"
             )}
             data-testid={`button-like-${post.id}`}
           >
-            <Heart className={cn("h-4 w-4", isLiked && "fill-current")} />
-            <span data-testid={`likes-count-${post.id}`}>{formatNumber(likeCount)}</span>
+            <Heart className={cn("h-3 w-3 sm:h-4 sm:w-4", isLiked && "fill-current")} />
+            <span className="text-xs sm:text-sm" data-testid={`likes-count-${post.id}`}>{formatNumber(likeCount)}</span>
           </Button>
           
           <Button
             variant="ghost"
             size="sm"
             onClick={handleComment}
-            className="flex items-center space-x-2 text-gray-300 hover:text-aura-blue transition-colors"
+            className="flex items-center space-x-1 sm:space-x-2 text-gray-300 hover:text-aura-blue transition-colors p-1 sm:p-2"
             data-testid={`button-comment-${post.id}`}
           >
-            <MessageCircle className="h-4 w-4" />
-            <span data-testid={`comments-count-${post.id}`}>{formatNumber(post.comments)}</span>
+            <MessageCircle className="h-3 w-3 sm:h-4 sm:w-4" />
+            <span className="text-xs sm:text-sm" data-testid={`comments-count-${post.id}`}>{formatNumber(post.comments)}</span>
           </Button>
           
           <Button
             variant="ghost"
             size="sm"
             onClick={handleShare}
-            className="flex items-center space-x-2 text-gray-300 hover:text-aura-green transition-colors"
+            className="flex items-center space-x-1 sm:space-x-2 text-gray-300 hover:text-aura-green transition-colors p-1 sm:p-2"
             data-testid={`button-share-${post.id}`}
           >
-            <Share className="h-4 w-4" />
-            <span data-testid={`shares-count-${post.id}`}>{formatNumber(post.shares)}</span>
+            <Share className="h-3 w-3 sm:h-4 sm:w-4" />
+            <span className="text-xs sm:text-sm hidden xs:inline" data-testid={`shares-count-${post.id}`}>{formatNumber(post.shares)}</span>
           </Button>
         </div>
         
-        <div className="flex space-x-2">
+        <div className="flex space-x-1 sm:space-x-2">
           <Button 
             variant="ghost" 
             size="icon"
             onClick={handleDownload}
-            className="p-2 hover:bg-white/10 rounded-full transition-colors"
+            className="p-1.5 sm:p-2 hover:bg-white/10 rounded-full transition-colors"
             data-testid={`button-download-${post.id}`}
           >
-            <Download className="h-4 w-4 text-gray-400" />
+            <Download className="h-3 w-3 sm:h-4 sm:w-4 text-gray-400" />
           </Button>
           <Button 
             variant="ghost" 
             size="icon"
             onClick={handleEmbed}
-            className="p-2 hover:bg-white/10 rounded-full transition-colors"
+            className="p-1.5 sm:p-2 hover:bg-white/10 rounded-full transition-colors hidden xs:flex"
             data-testid={`button-embed-${post.id}`}
           >
-            <Code className="h-4 w-4 text-gray-400" />
+            <Code className="h-3 w-3 sm:h-4 sm:w-4 text-gray-400" />
           </Button>
         </div>
       </div>
