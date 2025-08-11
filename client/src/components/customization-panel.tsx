@@ -14,6 +14,7 @@ export function CustomizationPanel({ isOpen, onToggle }: CustomizationPanelProps
   const { customization, updateCustomization } = useCustomization();
 
   const backgroundOptions = [
+    { id: 'auto', class: 'bg-gradient-to-br from-purple-400 via-pink-400 to-blue-400 relative', label: 'Auto', isAuto: true },
     { id: 'gradient-purple-pink', class: 'bg-gradient-to-br from-purple-600 to-pink-600' },
     { id: 'gradient-blue-teal', class: 'bg-gradient-to-br from-blue-600 to-teal-600' },
     { id: 'gradient-orange-red', class: 'bg-gradient-to-br from-orange-600 to-red-600' },
@@ -31,139 +32,33 @@ export function CustomizationPanel({ isOpen, onToggle }: CustomizationPanelProps
 
   return (
     <>
-      {/* Mobile Toggle Button - Bottom Right */}
+      {/* Toggle Button */}
       <Button
         className={cn(
-          "fixed right-4 bottom-6 z-30 w-14 h-14 bg-aura-purple hover:bg-aura-purple/80 rounded-full transition-all duration-300 animate-float shadow-lg md:hidden",
+          "fixed left-4 top-24 z-30 w-12 h-12 bg-aura-purple hover:bg-aura-purple/80 rounded-full transition-all duration-300 animate-float",
           isOpen && "opacity-0 pointer-events-none"
         )}
         onClick={onToggle}
-        data-testid="button-toggle-customization-mobile"
-      >
-        <Palette className="h-6 w-6 text-white" />
-      </Button>
-
-      {/* Desktop Toggle Button - Left Side */}
-      <Button
-        className={cn(
-          "fixed left-4 top-24 z-30 w-12 h-12 bg-aura-purple hover:bg-aura-purple/80 rounded-full transition-all duration-300 animate-float hidden md:flex",
-          isOpen && "opacity-0 pointer-events-none"
-        )}
-        onClick={onToggle}
-        data-testid="button-toggle-customization-desktop"
+        data-testid="button-toggle-customization"
       >
         <Palette className="h-5 w-5 text-white" />
       </Button>
 
-      {/* Mobile Backdrop */}
-      {isOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-35 md:hidden"
-          onClick={onToggle}
-          data-testid="backdrop-mobile"
-        />
-      )}
-
-      {/* Mobile Panel - Bottom Drawer */}
+      {/* Panel */}
       <div 
         className={cn(
-          "fixed bottom-0 left-0 right-0 z-40 bg-aura-gray/95 backdrop-blur-md rounded-t-3xl border-t border-white/10 p-6 max-h-[70vh] overflow-y-auto custom-scrollbar transition-transform duration-300 md:hidden",
-          isOpen ? "translate-y-0" : "translate-y-full"
-        )}
-        data-testid="customization-panel-mobile"
-      >
-        {/* Mobile Handle */}
-        <div className="w-12 h-1 bg-white/20 rounded-full mx-auto mb-4"></div>
-
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-semibold" data-testid="text-panel-title-mobile">Customize Your Atelier</h3>
-          <Button 
-            variant="ghost" 
-            size="icon"
-            onClick={onToggle}
-            data-testid="button-close-panel-mobile"
-          >
-            <X className="h-5 w-5" />
-          </Button>
-        </div>
-        
-        {/* Background Options - Mobile Grid */}
-        <div className="mb-6">
-          <h4 className="text-base font-medium mb-4 text-gray-300" data-testid="text-background-title-mobile">Background</h4>
-          <div className="grid grid-cols-2 gap-3">
-            {backgroundOptions.map((option) => (
-              <button
-                key={option.id}
-                onClick={() => updateCustomization({ backgroundColor: option.id })}
-                className={cn(
-                  "aspect-[2/1] rounded-xl border-2 transition-all duration-200",
-                  option.class,
-                  customization?.backgroundColor === option.id 
-                    ? "border-white scale-105 shadow-lg" 
-                    : "border-white/20 hover:border-white/40"
-                )}
-                data-testid={`bg-option-${option.id}-mobile`}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Font Options - Mobile */}
-        <div className="mb-6">
-          <h4 className="text-base font-medium mb-4 text-gray-300" data-testid="text-font-title-mobile">Typography</h4>
-          <div className="space-y-3">
-            {fontOptions.map((option) => (
-              <button
-                key={option.id}
-                onClick={() => updateCustomization({ fontFamily: option.id })}
-                className={cn(
-                  "w-full p-4 rounded-xl border-2 transition-all duration-200 text-left",
-                  option.class,
-                  customization?.fontFamily === option.id 
-                    ? "border-white bg-white/5 shadow-lg" 
-                    : "border-white/20 hover:border-white/40 hover:bg-white/5"
-                )}
-                data-testid={`font-option-${option.id}-mobile`}
-              >
-                <span className="text-base font-medium">{option.name}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Display Mode - Mobile */}
-        <div className="mb-2">
-          <h4 className="text-base font-medium mb-4 text-gray-300" data-testid="text-display-title-mobile">Display Mode</h4>
-          <div className="flex items-center justify-between p-4 rounded-xl border border-white/20 bg-white/5">
-            <div>
-              <Label htmlFor="framed-mode-mobile" className="text-base font-medium">Framed Posts</Label>
-              <p className="text-sm text-gray-400 mt-1">Clear separation between posts</p>
-            </div>
-            <Switch 
-              id="framed-mode-mobile"
-              checked={customization?.displayMode === 'framed'}
-              onCheckedChange={(checked) => updateCustomization({ displayMode: checked ? 'framed' : 'embedded' })}
-              data-testid="switch-framed-mode-mobile"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Desktop Panel - Side Drawer */}
-      <div 
-        className={cn(
-          "fixed left-4 top-24 z-40 w-80 bg-aura-gray/90 backdrop-blur-md rounded-2xl border border-white/10 p-6 custom-scrollbar overflow-y-auto max-h-[calc(100vh-120px)] transition-transform duration-300 hidden md:block",
+          "fixed left-4 top-24 z-40 w-72 bg-aura-gray/90 backdrop-blur-md rounded-2xl border border-white/10 p-6 custom-scrollbar overflow-y-auto max-h-[calc(100vh-120px)] transition-transform duration-300",
           isOpen ? "translate-x-0" : "-translate-x-full"
         )}
-        data-testid="customization-panel-desktop"
+        data-testid="customization-panel"
       >
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-semibold" data-testid="text-panel-title-desktop">Customize Your Atelier</h3>
+          <h3 className="text-lg font-semibold" data-testid="text-panel-title">Customize Your Atelier</h3>
           <Button 
             variant="ghost" 
             size="icon"
             onClick={onToggle}
-            data-testid="button-close-panel-desktop"
+            data-testid="button-close-panel"
           >
             <X className="h-4 w-4" />
           </Button>
@@ -171,62 +66,121 @@ export function CustomizationPanel({ isOpen, onToggle }: CustomizationPanelProps
         
         {/* Background Options */}
         <div className="mb-6">
-          <h4 className="text-sm font-medium mb-3 text-gray-300" data-testid="text-background-title-desktop">Background</h4>
+          <h4 className="text-sm font-medium mb-3 text-gray-300" data-testid="text-background-title">Background</h4>
           <div className="grid grid-cols-3 gap-2">
             {backgroundOptions.map((option) => (
               <button
                 key={option.id}
                 onClick={() => updateCustomization({ backgroundColor: option.id })}
                 className={cn(
-                  "aspect-square rounded-lg border-2 transition-colors",
+                  "aspect-square rounded-lg border-2 transition-colors relative",
                   option.class,
-                  customization?.backgroundColor === option.id 
-                    ? "border-white scale-105" 
-                    : "border-white/20 hover:border-white/40"
+                  customization.backgroundColor === option.id 
+                    ? "border-aura-purple" 
+                    : "border-transparent hover:border-white/30"
                 )}
-                data-testid={`bg-option-${option.id}-desktop`}
-              />
+                data-testid={`button-background-${option.id}`}
+              >
+                {option.isAuto && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-lg">
+                    <span className="text-xs font-bold text-white">AUTO</span>
+                  </div>
+                )}
+              </button>
             ))}
           </div>
+          {customization.backgroundColor === 'auto' && (
+            <p className="text-xs text-aura-purple mt-2">
+              Background adapts to colors from your post images
+            </p>
+          )}
         </div>
-
-        {/* Font Options */}
+        
+        {/* Font Selection */}
         <div className="mb-6">
-          <h4 className="text-sm font-medium mb-3 text-gray-300" data-testid="text-font-title-desktop">Typography</h4>
+          <h4 className="text-sm font-medium mb-3 text-gray-300" data-testid="text-font-title">Typography</h4>
           <div className="space-y-2">
-            {fontOptions.map((option) => (
+            {fontOptions.map((font) => (
               <button
-                key={option.id}
-                onClick={() => updateCustomization({ fontFamily: option.id })}
+                key={font.id}
+                onClick={() => updateCustomization({ fontFamily: font.id })}
                 className={cn(
-                  "w-full p-3 rounded-lg border-2 transition-colors text-left",
-                  option.class,
-                  customization?.fontFamily === option.id 
-                    ? "border-white bg-white/10" 
-                    : "border-white/20 hover:border-white/40"
+                  "w-full text-left p-3 rounded-lg bg-aura-light/50 hover:bg-aura-light border-2 transition-colors",
+                  font.class,
+                  customization.fontFamily === font.id 
+                    ? "border-aura-purple" 
+                    : "border-transparent hover:border-white/30"
                 )}
-                data-testid={`font-option-${option.id}-desktop`}
+                data-testid={`button-font-${font.id}`}
               >
-                <span className="text-sm font-medium">{option.name}</span>
+                {font.name}
               </button>
             ))}
           </div>
         </div>
-
+        
         {/* Display Mode */}
-        <div>
-          <h4 className="text-sm font-medium mb-3 text-gray-300" data-testid="text-display-title-desktop">Display Mode</h4>
-          <div className="flex items-center justify-between p-3 rounded-lg border border-white/20">
-            <div>
-              <Label htmlFor="framed-mode-desktop" className="text-sm font-medium">Framed Posts</Label>
-              <p className="text-xs text-gray-400">Clear separation between posts</p>
+        <div className="mb-6">
+          <h4 className="text-sm font-medium mb-3 text-gray-300" data-testid="text-display-mode-title">Display Mode</h4>
+          <div className="flex space-x-2">
+            <Button
+              onClick={() => updateCustomization({ displayMode: 'embedded' })}
+              className={cn(
+                "flex-1 text-sm font-medium",
+                customization.displayMode === 'embedded' 
+                  ? "bg-aura-purple text-white" 
+                  : "bg-aura-light hover:bg-aura-purple text-white"
+              )}
+              data-testid="button-display-embedded"
+            >
+              Embedded
+            </Button>
+            <Button
+              onClick={() => updateCustomization({ displayMode: 'framed' })}
+              className={cn(
+                "flex-1 text-sm font-medium",
+                customization.displayMode === 'framed' 
+                  ? "bg-aura-purple text-white" 
+                  : "bg-aura-light hover:bg-aura-purple text-white"
+              )}
+              data-testid="button-display-framed"
+            >
+              Framed
+            </Button>
+          </div>
+        </div>
+        
+        {/* Animation Settings */}
+        <div className="mb-6">
+          <h4 className="text-sm font-medium mb-3 text-gray-300" data-testid="text-animations-title">Animations</h4>
+          <div className="space-y-3">
+            <div className="flex items-center space-x-3">
+              <Switch
+                id="smooth-transitions"
+                checked={customization.smoothTransitions}
+                onCheckedChange={(checked) => updateCustomization({ smoothTransitions: checked })}
+                data-testid="switch-smooth-transitions"
+              />
+              <Label htmlFor="smooth-transitions" className="text-sm">Smooth transitions</Label>
             </div>
-            <Switch 
-              id="framed-mode-desktop"
-              checked={customization?.displayMode === 'framed'}
-              onCheckedChange={(checked) => updateCustomization({ displayMode: checked ? 'framed' : 'embedded' })}
-              data-testid="switch-framed-mode-desktop"
-            />
+            <div className="flex items-center space-x-3">
+              <Switch
+                id="hover-effects"
+                checked={customization.hoverEffects}
+                onCheckedChange={(checked) => updateCustomization({ hoverEffects: checked })}
+                data-testid="switch-hover-effects"
+              />
+              <Label htmlFor="hover-effects" className="text-sm">Hover effects</Label>
+            </div>
+            <div className="flex items-center space-x-3">
+              <Switch
+                id="auto-play"
+                checked={customization.autoPlayMedia}
+                onCheckedChange={(checked) => updateCustomization({ autoPlayMedia: checked })}
+                data-testid="switch-auto-play"
+              />
+              <Label htmlFor="auto-play" className="text-sm">Auto-play media</Label>
+            </div>
           </div>
         </div>
       </div>
